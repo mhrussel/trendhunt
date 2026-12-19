@@ -74,7 +74,7 @@ sudo usermod -aG docker $USER && newgrp docker
 **2. Get TrendHunt**
 
 ```bash
-git clone https://github.com/<your-github-username>/trendhunt.git
+git clone https://github.com/mhrussel/trendhunt.git
 cd trendhunt
 cp .env.example .env
 ```
@@ -260,7 +260,7 @@ curl -fsSL https://get.docker.com | sudo sh
 
 ৩. কোড নামান আর সেটিংস ফাইল বানান:
 ```bash
-git clone https://github.com/<your-github-username>/trendhunt.git
+git clone https://github.com/mhrussel/trendhunt.git
 cd trendhunt
 cp .env.example .env
 sed -i "s/^OBSCURA_CDP_TOKEN=.*/OBSCURA_CDP_TOKEN=$(openssl rand -hex 32)/" .env
