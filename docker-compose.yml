@@ -1,0 +1,27 @@
+# Run with:  docker compose up -d --build
+# Needs a .env file next to this one (copy .env.example and fill it in).
+services:
+  obscura:
+    image: h4ckf0r0day/obscura:latest
+    restart: unless-stopped
+    environment:
+      # Obscura refuses to listen on the Docker network without a token of at least 32 bytes.
+      OBSCURA_CDP_TOKEN: ${OBSCURA_CDP_TOKEN:?Set OBSCURA_CDP_TOKEN in .env (openssl rand -hex 32)}
+    # No published port: only the trendhunt container can reach the browser.
+    networks: [internal]
+
+  trendhunt:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TRENDHUNT_BROWSER: obscura
+      OBSCURA_CDP_URL: ws://obscura:9222
+    depends_on: [obscura]
+    # Listens on the server itself only. Put Caddy or Nginx with HTTPS in front (see README).
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [internal]
+
+networks:
+  internal: {}

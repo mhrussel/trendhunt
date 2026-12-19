@@ -1,0 +1,6 @@
+TrendHunt
+Licensed under the Apache License, Version 2.0.
+
+TrendHunt drives the Obscura headless browser (https://github.com/h4ckf0r0day/obscura,
+Apache License 2.0) over the Chrome DevTools Protocol. Obscura is not bundled in this
+repository; docker-compose.yml pulls its official image.

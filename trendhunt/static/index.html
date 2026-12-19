@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrendHunt · প্রোডাক্ট রিসার্চ এজেন্ট</title>
+<style>
+  :root { --bg:#0f1216; --card:#171b21; --line:#2a3038; --text:#e8ecf1; --muted:#98a2ae; --accent:#f5a524; --ok:#3ccf7e; --bad:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:18px 20px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:22px; } header h1 span { color:var(--accent); }
+  header p { margin:0; color:var(--muted); font-size:14px; flex:1; min-width:200px; }
+  main { max-width:980px; margin:0 auto; padding:16px; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  nav button { background:var(--card); color:var(--text); border:1px solid var(--line); padding:9px 14px; border-radius:999px; cursor:pointer; font:inherit; }
+  nav button.on { background:var(--accent); color:#111; border-color:var(--accent); }
+  section { display:none; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  section.on { display:block; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input, textarea, select { width:100%; background:#0c0f13; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
+  textarea { min-height:90px; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .go { margin-top:14px; background:var(--accent); color:#111; border:0; padding:11px 18px; border-radius:10px; font:inherit; font-weight:600; cursor:pointer; }
+  .go:disabled { opacity:.5; cursor:wait; }
+  .out { margin-top:16px; white-space:pre-wrap; line-height:1.6; }
+  .muted { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  a { color:var(--accent); }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); margin-right:6px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .stat { background:#0c0f13; border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:120px; }
+  .stat b { display:block; font-size:18px; }
+  details { margin-top:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trend<span>Hunt</span></h1>
+  <p>প্রোডাক্ট রিসার্চ, দাম যাচাই, মার্কেট ট্রেন্ড আর ইম্পোর্ট খরচের হিসাব, এক জায়গায়।</p>
+  <div style="min-width:220px"><input id="token" type="password" placeholder="API টোকেন (যদি সেট করা থাকে)"></div>
+</header>
+<main>
+  <nav>
+    <button data-tab="research" class="on">এআই রিসার্চ</button>
+    <button data-tab="search">মার্কেটপ্লেস সার্চ</button>
+    <button data-tab="price">দাম যাচাই</button>
+    <button data-tab="trends">ট্রেন্ড</button>
+    <button data-tab="cost">ইম্পোর্ট খরচ</button>
+  </nav>
+
+  <section id="research" class="on">
+    <label>কী জানতে চান?</label>
+    <textarea id="q" placeholder="যেমন: চীন থেকে সিলিকন কিচেন স্প্যাচুলা সেট এনে দারাজে বিক্রি করলে লাভ হবে? ১০০ পিস আনলে খরচ কত পড়বে?"></textarea>
+    <div class="row">
+      <div><label>রিপোর্টের ভাষা</label><select id="lang"><option value="bn">বাংলা</option><option value="en">English</option></select></div>
+    </div>
+    <button class="go" id="goResearch">রিসার্চ শুরু করুন</button>
+    <div class="muted" id="steps"></div>
+    <div class="out" id="researchOut"></div>
+  </section>
+
+  <section id="search">
+    <label>প্রোডাক্টের নাম</label>
+    <input id="sq" placeholder="যেমন: wireless earbuds">
+    <div class="row">
+      <div><label>কোথায় খুঁজবেন</label><select id="sgroup"><option value="">রিটেইল ও হোলসেল দুটোই</option><option value="retail">শুধু রিটেইল (দারাজ, eBay, AliExpress)</option><option value="wholesale">শুধু হোলসেল (Alibaba, 1688, Made-in-China, DHgate)</option></select></div>
+      <div><label>নির্দিষ্ট সাইট (ঐচ্ছিক)</label><input id="ssrc" placeholder="daraz_bd,1688"></div>
+    </div>
+    <button class="go" id="goSearch">সার্চ করুন</button>
+    <div class="out" id="searchOut"></div>
+  </section>
+
+  <section id="price">
+    <label>প্রোডাক্ট পেজের লিংক</label>
+    <input id="purl" placeholder="https://...">
+    <button class="go" id="goPrice">দাম দেখুন</button>
+    <div class="out" id="priceOut"></div>
+  </section>
+
+  <section id="trends">
+    <label>দেশ (দুই অক্ষরের কোড)</label>
+    <input id="geo" value="BD">
+    <button class="go" id="goTrends">আজকের ট্রেন্ড দেখুন</button>
+    <div class="out" id="trendsOut"></div>
+  </section>
+
+  <section id="cost">
+    <div class="row">
+      <div><label>সাপ্লায়ারের দাম (প্রতি পিস)</label><input id="c_price" type="number" step="0.01" value="12"></div>
+      <div><label>মুদ্রা</label><input id="c_cur" value="CNY"></div>
+      <div><label>পরিমাণ (পিস)</label><input id="c_qty" type="number" value="100"></div>
+      <div><label>শিপিং (প্রতি কেজি, নিজের মুদ্রায়)</label><input id="c_kg" type="number" value="700"></div>
+      <div><label>প্রতি পিসের ওজন (কেজি)</label><input id="c_w" type="number" step="0.01" value="0.2"></div>
+      <div><label>ডিউটি ও ট্যাক্স (%)</label><input id="c_duty" type="number" value="25"></div>
+      <div><label>অন্যান্য খরচ (মোট)</label><input id="c_other" type="number" value="0"></div>
+      <div><label>টার্গেট লাভ (%)</label><input id="c_margin" type="number" value="30"></div>
+      <div><label>প্ল্যাটফর্ম ফি (%)</label><input id="c_fee" type="number" value="0"></div>
+    </div>
+    <button class="go" id="goCost">হিসাব করুন</button>
+    <div class="out" id="costOut"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
+$("token").value = localStorage.getItem("th_token") || "";
+$("token").addEventListener("change", () => localStorage.setItem("th_token", $("token").value));
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button, section").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.tab).classList.add("on");
+});
+
+async function api(path, body) {
+  const headers = {"Content-Type": "application/json"};
+  const t = $("token").value.trim(); if (t) headers["Authorization"] = "Bearer " + t;
+  const r = await fetch(path, body ? {method: "POST", headers, body: JSON.stringify(body)} : {headers});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || ("HTTP " + r.status));
+  return data;
+}
+async function run(btn, out, fn) {
+  btn.disabled = true; out.innerHTML = '<span class="muted">কাজ চলছে...</span>';
+  try { out.innerHTML = await fn(); } catch (e) { out.innerHTML = '<span class="bad">সমস্যা: ' + esc(e.message) + '</span>'; }
+  btn.disabled = false;
+}
+const statusLabel = {ok: "পাওয়া গেছে", empty: "কিছু পাওয়া যায়নি", blocked_by_robots: "robots.txt অনুমতি দেয়নি", error: "সমস্যা"};
+
+function productTable(products) {
+  if (!products.length) return "";
+  return "<table><tr><th>প্রোডাক্ট</th><th>দাম</th><th>সর্বনিম্ন অর্ডার</th><th>বিক্রি</th><th>রিভিউ</th><th>রেটিং</th></tr>" +
+    products.map(p => `<tr><td>${safeUrl(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>` : esc(p.name)}</td>
+      <td>${esc(p.price ?? "")} ${esc(p.currency ?? "")}</td><td>${esc(p.min_order ?? "")}</td><td>${esc(p.sold ?? "")}</td><td>${esc(p.review_count ?? "")}</td><td>${esc(p.rating ?? "")}</td></tr>`).join("") + "</table>";
+}
+
+$("goSearch").onclick = () => run($("goSearch"), $("searchOut"), async () => {
+  const sources = $("ssrc").value.split(",").map(s => s.trim()).filter(Boolean);
+  const d = await api("/api/search", {query: $("sq").value, sources: sources.length ? sources : null, group: $("sgroup").value || null});
+  const s = d.price_summary || {}, o = d.opportunity || {}, g = d.price_by_group || {};
+  let h = `<div class="stats">
+    <div class="stat"><span class="muted">সর্বনিম্ন</span><b>${esc(s.min ?? "-")} ${esc(s.currency)}</b></div>
+    <div class="stat"><span class="muted">সাধারণ (মিডিয়ান)</span><b>${esc(s.median ?? "-")} ${esc(s.currency)}</b></div>
+    <div class="stat"><span class="muted">সর্বোচ্চ</span><b>${esc(s.max ?? "-")} ${esc(s.currency)}</b></div>
+    <div class="stat"><span class="muted">সুযোগ স্কোর</span><b>${esc(o.score ?? "-")}/100</b></div></div>`;
+  if (g.retail_vs_wholesale) {
+    const c = g.retail_vs_wholesale;
+    h += `<p>হোলসেলের সাধারণ দাম <b>${esc(c.median_wholesale)}</b>, রিটেইলের সাধারণ দাম <b>${esc(c.median_retail)}</b> ${esc(s.currency)}। পার্থক্য ${esc(c.gross_gap)} (শিপিং, ডিউটি আর ফি বাদে, আসল লাভ দেখতে "ইম্পোর্ট খরচ" ট্যাব ব্যবহার করুন)।</p>`;
+  }
+  for (const r of d.results) {
+    h += `<h3>${esc(r.source)} <span class="pill ${r.status === "ok" ? "ok" : "bad"}">${esc(statusLabel[r.status] || r.status)}</span></h3>`;
+    if (r.message) h += `<div class="muted">${esc(r.message)}</div>`;
+    h += productTable(r.products);
+  }
+  return h;
+});
+
+$("goPrice").onclick = () => run($("goPrice"), $("priceOut"), async () => {
+  const d = await api("/api/price", {url: $("purl").value});
+  if (d.error) return '<span class="bad">' + esc(d.error) + '</span>';
+  return productTable([d.product]);
+});
+
+$("goTrends").onclick = () => run($("goTrends"), $("trendsOut"), async () => {
+  const d = await api("/api/trends?geo=" + encodeURIComponent($("geo").value));
+  if (d.status !== "ok") return '<span class="bad">' + esc(d.message || d.status) + '</span>';
+  return "<table><tr><th>সার্চ</th><th>আনুমানিক সার্চ</th><th>সংবাদ</th></tr>" +
+    d.items.map(i => `<tr><td>${esc(i.title)}</td><td>${esc(i.traffic)}</td><td class="muted">${esc(i.news)}</td></tr>`).join("") + "</table>";
+});
+
+$("goCost").onclick = () => run($("goCost"), $("costOut"), async () => {
+  const n = (id) => parseFloat($(id).value) || 0;
+  const d = await api("/api/cost", {unit_price: n("c_price"), unit_currency: $("c_cur").value, quantity: parseInt($("c_qty").value) || 1,
+    shipping_per_kg: n("c_kg"), weight_kg_per_unit: n("c_w"), duty_pct: n("c_duty"), other_costs: n("c_other"),
+    target_margin_pct: n("c_margin"), platform_fee_pct: n("c_fee")});
+  return `<div class="stats">
+    <div class="stat"><span class="muted">মোট খরচ</span><b>${esc(d.total_cost)} ${esc(d.currency)}</b></div>
+    <div class="stat"><span class="muted">প্রতি পিস খরচ</span><b>${esc(d.landed_cost_per_unit)}</b></div>
+    <div class="stat"><span class="muted">ব্রেক-ইভেন দাম</span><b>${esc(d.break_even_price_per_unit)}</b></div>
+    <div class="stat"><span class="muted">প্রস্তাবিত বিক্রয়মূল্য</span><b>${esc(d.suggested_price_per_unit)}</b></div></div>
+    <p class="muted">প্রোডাক্ট ${esc(d.product_cost)} · শিপিং ${esc(d.shipping)} · ডিউটি ${esc(d.duty_and_taxes)} · অন্যান্য ${esc(d.other_costs)}। এটা আনুমানিক হিসাব, কেনার আগে ফ্রেইট আর ডিউটির রেট যাচাই করে নিন।</p>`;
+});
+
+$("goResearch").onclick = () => run($("goResearch"), $("researchOut"), async () => {
+  const job = await api("/api/research", {question: $("q").value, language: $("lang").value});
+  while (true) {
+    await new Promise(r => setTimeout(r, 2500));
+    const j = await api("/api/jobs/" + job.job_id);
+    $("steps").innerHTML = j.steps.map(s => "• " + esc(s.tool) + " " + esc(JSON.stringify(s.input))).join("<br>");
+    if (j.status === "done") return esc(j.result.report);
+    if (j.status === "error") throw new Error(j.error);
+  }
+});
+</script>
+</body>
+</html>
